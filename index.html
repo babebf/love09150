@@ -1,211 +1,37 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>貪食蛇 Snake Game</title>
-
-<style>
-    *{
-        margin:0;
-        padding:0;
-        box-sizing:border-box;
-        font-family:Arial, sans-serif;
-    }
-
-    body{
-        background:#111;
-        color:white;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        height:100vh;
-        flex-direction:column;
-    }
-
-    h1{
-        margin-bottom:15px;
-    }
-
-    #gameCanvas{
-        background:#222;
-        border:4px solid #4CAF50;
-        box-shadow:0 0 20px rgba(0,255,0,0.4);
-    }
-
-    .info{
-        margin-top:15px;
-        font-size:20px;
-    }
-
-    .btn{
-        margin-top:15px;
-        padding:10px 20px;
-        border:none;
-        background:#4CAF50;
-        color:white;
-        cursor:pointer;
-        border-radius:8px;
-        font-size:16px;
-    }
-
-    .btn:hover{
-        background:#45a049;
-    }
-
-    .tips{
-        margin-top:10px;
-        color:#aaa;
-    }
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資管專題網站</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-<h1>🐍 貪食蛇 Snake Game</h1>
+<header>
+<h1>✨ 資管系專題網站 ✨</h1>
+<nav>
+<a href="index.html">首頁</a>
+<a href="about.html">主題介紹</a>
+<a href="members.html">組員介紹</a>
+<a href="process.html">製作過程</a>
+<a href="showcase.html">成果展示</a>
+<a href="video.html">影片區</a>
+<a href="contact.html">聯絡我們</a>
+</nav>
+</header>
 
-<canvas id="gameCanvas" width="400" height="400"></canvas>
+<section class="hero">
+<h2>科技 × 可愛風 專題網站</h2>
+<p>展示我們的創意與技術成果</p>
+<button class="btn">開始探索</button>
+</section>
 
-<div class="info">
-    分數：<span id="score">0</span>
-</div>
+<footer>
+<p>© 2026 資管系專題團隊</p>
+</footer>
 
-<button class="btn" onclick="restartGame()">重新開始</button>
-
-<div class="tips">
-    使用方向鍵控制蛇移動
-</div>
-
-<script>
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
-
-const box = 20;
-const canvasSize = 400;
-
-let snake;
-let direction;
-let food;
-let score;
-let game;
-
-function initGame(){
-    snake = [
-        {x: 9 * box, y: 10 * box}
-    ];
-
-    direction = "RIGHT";
-
-    food = {
-        x: Math.floor(Math.random() * 20) * box,
-        y: Math.floor(Math.random() * 20) * box
-    };
-
-    score = 0;
-    document.getElementById("score").innerText = score;
-
-    if(game) clearInterval(game);
-    game = setInterval(draw, 120);
-}
-
-document.addEventListener("keydown", changeDirection);
-
-function changeDirection(event){
-    const key = event.key;
-
-    if(key === "ArrowLeft" && direction !== "RIGHT"){
-        direction = "LEFT";
-    }else if(key === "ArrowUp" && direction !== "DOWN"){
-        direction = "UP";
-    }else if(key === "ArrowRight" && direction !== "LEFT"){
-        direction = "RIGHT";
-    }else if(key === "ArrowDown" && direction !== "UP"){
-        direction = "DOWN";
-    }
-}
-
-function collision(head, array){
-    for(let i = 0; i < array.length; i++){
-        if(head.x === array[i].x && head.y === array[i].y){
-            return true;
-        }
-    }
-    return false;
-}
-
-function draw(){
-
-    // 背景
-    ctx.fillStyle = "#222";
-    ctx.fillRect(0,0,canvasSize,canvasSize);
-
-    // 食物
-    ctx.fillStyle = "red";
-    ctx.fillRect(food.x, food.y, box, box);
-
-    // 蛇
-    for(let i = 0; i < snake.length; i++){
-        ctx.fillStyle = i === 0 ? "#4CAF50" : "#8BC34A";
-        ctx.fillRect(snake[i].x, snake[i].y, box, box);
-
-        ctx.strokeStyle = "#111";
-        ctx.strokeRect(snake[i].x, snake[i].y, box, box);
-    }
-
-    // 蛇頭位置
-    let snakeX = snake[0].x;
-    let snakeY = snake[0].y;
-
-    // 移動方向
-    if(direction === "LEFT") snakeX -= box;
-    if(direction === "UP") snakeY -= box;
-    if(direction === "RIGHT") snakeX += box;
-    if(direction === "DOWN") snakeY += box;
-
-    // 吃到食物
-    if(snakeX === food.x && snakeY === food.y){
-        score++;
-        document.getElementById("score").innerText = score;
-
-        food = {
-            x: Math.floor(Math.random() * 20) * box,
-            y: Math.floor(Math.random() * 20) * box
-        };
-    }else{
-        snake.pop();
-    }
-
-    const newHead = {
-        x: snakeX,
-        y: snakeY
-    };
-
-    // 撞牆或撞自己
-    if(
-        snakeX < 0 ||
-        snakeY < 0 ||
-        snakeX >= canvasSize ||
-        snakeY >= canvasSize ||
-        collision(newHead, snake)
-    ){
-        clearInterval(game);
-
-        setTimeout(() => {
-            alert("遊戲結束！你的分數是：" + score);
-        }, 100);
-
-        return;
-    }
-
-    snake.unshift(newHead);
-}
-
-function restartGame(){
-    initGame();
-}
-
-initGame();
-</script>
-
+<script src="js/script.js"></script>
 </body>
 </html>
